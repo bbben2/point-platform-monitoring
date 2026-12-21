@@ -32,6 +32,15 @@ AWS EKS에서 운영하고, 리전 장애 시 GCP로 전환하는 Pilot Light DR
 
 ### 2. 대시보드 — 메인(감지) → 상세(원인)
 
+**Point / 메인** — 위에서부터 알람 현황 → 입구(WAF · ALB) → 서비스(요청 · 응답 코드 · p95/p99) → 용량
+
+![메인 대시보드](images/dashboard-main.png)
+
+**Point / 상세** — 요청 흐름대로 8줄, 평소엔 접어 두고 필요한 줄만 펼쳐 조회
+
+![상세 대시보드 8줄](images/dashboard-detail-rows.png)
+
+
 | 대시보드 | 목적 | 구성 |
 |---|---|---|
 | Point / 메인 | 지금 문제가 있나 | 알람 현황 · 요청 · 응답 코드 · **서비스별 p95 · p99 (300 / 500ms 기준선)** · 노드 · DB · Redis |
@@ -83,6 +92,19 @@ AWS EKS에서 운영하고, 리전 장애 시 GCP로 전환하는 Pilot Light DR
 | 상세 대시보드 Hikari 패널 전부 No data | 서비스 변수 기본값이 DB 를 쓰지 않는 event-service | 커넥션 패널은 변수 필터를 빼고 DB 를 쓰는 서비스 전체를 범례로 구분 ([#476](https://github.com/JWDJM/point-infra/pull/476)) |
 | CPU throttling 패널이 항상 No data | 앱 컨테이너에 CPU limit 이 없어(burst 허용) throttling 지표 자체가 생기지 않음 | 확장(HPA · KEDA)이 실제로 보는 **requests 대비 CPU 사용률** 로 교체, 60 / 70% 기준선 ([#476](https://github.com/JWDJM/point-infra/pull/476)) |
 | RDS 로그 건수 쿼리 오류 | Logs Insights 에서 임시 필드와 `stats` 별칭 이름이 충돌 | 별칭 이름 분리 ([#484](https://github.com/JWDJM/point-infra/pull/484)) |
+
+<details>
+<summary>수정 전 화면 — 패널이 비어 있던 상태 (#476 에서 수정)</summary>
+
+④ DB 연결: 서비스 변수 기본값(event-service)이 DB 를 쓰지 않아 전부 No data
+
+![Hikari No data](images/troubleshoot-hikari-nodata.png)
+
+③ 파드 · JVM: CPU limit 이 없어 throttling 지표가 생기지 않음
+
+![throttling No data](images/troubleshoot-throttling-nodata.png)
+
+</details>
 
 ## 주요 PR (point-infra, 17개 머지)
 
